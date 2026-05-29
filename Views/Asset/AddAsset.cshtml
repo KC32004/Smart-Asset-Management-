@@ -1,0 +1,160 @@
+﻿@model SmartAssetMangment.Models.Asset
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Add Asset";
+}
+
+<h2 class="mb-3">Add Asset</h2>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+}
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+}
+
+<form asp-action="AddAsset" method="post">
+
+    <!-- BASIC INFO -->
+    <div class="card mb-3">
+        <div class="card-header bg-dark text-white">Basic Information</div>
+        <div class="card-body row g-3">
+
+            <div class="col-md-4">
+                <label>Asset ID *</label>
+                <input asp-for="AssetID" class="form-control" required />
+            </div>
+
+            <div class="col-md-4">
+                <label>AM Type</label>
+                <input asp-for="AMType" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>Status</label>
+                <input asp-for="Status" class="form-control" value="@Model?.Status ?? " Active"" />
+            </div>
+
+            <div class="col-md-4">
+                <label>AM Owner</label>
+                <input asp-for="AMOwner" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>Owner PRNO</label>
+                <input asp-for="OwnerPRNO" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>Department</label>
+                <input asp-for="Dept" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>Section</label>
+                <input asp-for="Section" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>NTE</label>
+                <input asp-for="NTE" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>IP Address</label>
+                <input asp-for="IPADR" class="form-control" />
+            </div>
+
+        </div>
+    </div>
+
+    <!-- HARDWARE -->
+    <div class="card mb-3">
+        <div class="card-header bg-primary text-white">Hardware Details</div>
+        <div class="card-body row g-3">
+
+            <div class="col-md-4">
+                <label>Model</label>
+                <input asp-for="Model" class="form-control" />
+            </div>
+            
+            <div class="col-md-4">
+                <label>Processor</label>
+                <input asp-for="Processor" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>Processor Bit</label>
+                <input asp-for="ProcessorBit" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>RAM</label>
+                <input asp-for="RAM" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>Hard Disk</label>
+                <input asp-for="HardDisk" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>Operating System</label>
+                <input asp-for="OS" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>Anti-virus</label>
+                <input asp-for="AntiVirus" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>Active DR</label>
+                <input asp-for="ActiveDR" class="form-control" />
+            </div>
+
+        </div>
+    </div>
+
+    <!-- WARRANTY -->
+    <div class="card mb-3">
+        <div class="card-header bg-success text-white">Warranty & Purchase</div>
+        <div class="card-body row g-3">
+
+            <div class="col-md-4">
+                <label>Warranty / AMC</label>
+                <input asp-for="WarrantyAMC" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>Warranty Expiry</label>
+                <input asp-for="WarrantyExpDate" type="date" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>AMC Expiry</label>
+                <input asp-for="AMCExpDate" type="date" class="form-control" />
+            </div>
+
+            <div class="col-md-4">
+                <label>PO Number</label>
+                <input asp-for="PONo" class="form-control" />
+            </div>
+
+            <div class="col-md-12">
+                <label>Remarks</label>
+                <textarea asp-for="Remarks" class="form-control" rows="3"></textarea>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-success">Save Asset</button>
+        <a class="btn btn-secondary" asp-action="AssetList">Cancel</a>
+    </div>
+
+</form>

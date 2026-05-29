@@ -1,0 +1,267 @@
+﻿@model SmartAssetMangment.Models.AssetDashboardViewModel
+@using Newtonsoft.Json
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Asset Dashboard";
+}
+
+<div class="container-fluid mt-4">
+
+    <!-- Header -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Asset Dashboard</h4>
+            <button onclick="exportPDF()" class="btn btn-light btn-sm">📄 Export PDF</button>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-2">
+            <div class="card shadow-sm border-0 text-white bg-primary h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-uppercase">Total Assets</h6>
+                    <h3>@Model.TotalAssets</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card shadow-sm border-0 text-white bg-success h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-uppercase">Active</h6>
+                    <h3>@Model.ActiveAssets</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <div class="card shadow-sm border-0 text-white bg-secondary h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-uppercase">Inactive</h6>
+                    <h3>@Model.InactiveAssets</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 text-white bg-warning h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-uppercase">Warranty Expiring</h6>
+                    <h3>@Model.NearWarrantyExpiry</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 text-white bg-danger h-100">
+                <div class="card-body text-center">
+                    <h6 class="text-uppercase">AMC Expiring</h6>
+                    <h3>@Model.NearAMCExpiry</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Near Expiry Filter + Table -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="row align-items-center mb-3">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Near Expiry Assets</label>
+                    <select id="expiryFilter" class="form-select">
+                        <option value="">Select Expiry Type</option>
+                        <option value="Warranty">Warranty</option>
+                        <option value="AMC">AMC</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-striped" id="nearExpiryTable">
+                    <thead>
+                        <tr>
+                            <th>Asset ID</th>
+                            <th>Owner</th>
+                            <th>Dept</th>
+                            <th>Status</th>
+                            <th id="expiryHeader">Expiry</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Department Filter -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-3">
+                    <label class="form-label fw-semibold">Filter by Department</label>
+                    <select id="deptFilter" class="form-select">
+                        <option value="">All Departments</option>
+                        @foreach (var d in Model.AllDepartments)
+                        {
+                            <option value="@d">@d</option>
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light fw-semibold">Assets by Department</div>
+                <div class="card-body">
+                    <canvas id="deptChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light fw-semibold">Asset Types</div>
+                <div class="card-body">
+                    <canvas id="typeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-light fw-semibold">Warranty Expiry Timeline</div>
+                <div class="card-body">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        // -------------------- NEAR EXPIRY DATA --------------------
+                       var nearWarranty = @Html.Raw(JsonConvert.SerializeObject(Model.NearWarrantyAssets));
+        var nearAMC = @Html.Raw(JsonConvert.SerializeObject(Model.NearAMCAssets));
+
+        $('#expiryFilter').on('change', function() {
+            var val = $(this).val();
+            var tbody = $('#nearExpiryTable tbody');
+            tbody.empty();
+
+            // Determine which list and which header to show
+            var list = [];
+            var headerText = '';
+            if (val === "Warranty") {
+                list = nearWarranty;
+                headerText = 'Warranty Expiry';
+            } else if (val === "AMC") {
+                list = nearAMC;
+                headerText = 'AMC Expiry';
+            }
+
+            // Update table header dynamically
+            $('#nearExpiryTable thead th').eq(4).text(headerText);
+
+            // Populate rows
+            list.forEach(a => {
+                var expiryValue = '';
+                if (val === "Warranty" && a?.WarrantyExpDate) {
+                    expiryValue = new Date(a.WarrantyExpDate).toISOString().split('T')[0];
+                } else if (val === "AMC" && a?.AMCExpDate) {
+                    expiryValue = new Date(a.AMCExpDate).toISOString().split('T')[0];
+                }
+
+                tbody.append(`<tr>
+                    <td>${a?.AssetID ?? ''}</td>
+                    <td>${a?.AMOwner ?? ''}</td>
+                    <td>${a?.Dept ?? ''}</td>
+                    <td>${a?.Status ?? ''}</td>
+                    <td>${expiryValue}</td>
+                </tr>`);
+            });
+        });
+
+        // -------------------- CHART DATA --------------------
+        var allDeptStats = @Html.Raw(JsonConvert.SerializeObject(Model.DepartmentStatsFull));
+        var allTypeStatsFull = @Html.Raw(JsonConvert.SerializeObject(Model.AssetTypeStatsFull));
+        var allTimelineDept = @Html.Raw(JsonConvert.SerializeObject(Model.ExpiryTimelineDeptWise));
+
+        const monthOrder = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        function sortMonths(labels){ return labels.sort((a,b) => monthOrder.indexOf(a)-monthOrder.indexOf(b)); }
+
+        function getDeptLabels(dept){ return dept && allDeptStats[dept] ? [dept] : Object.keys(allDeptStats); }
+        function getDeptData(dept){ return dept && allDeptStats[dept] ? [allDeptStats[dept]] : Object.values(allDeptStats); }
+
+        function getTypeLabels(dept){
+            if(dept && allTypeStatsFull[dept]) return Object.keys(allTypeStatsFull[dept]);
+            return Object.keys(allTypeStatsFull).reduce((acc,d)=>{ Object.keys(allTypeStatsFull[d]).forEach(t=>{ if(!acc.includes(t)) acc.push(t); }); return acc; },[]);
+        }
+
+        function getTypeData(dept){
+            if(dept && allTypeStatsFull[dept]) return Object.values(allTypeStatsFull[dept]);
+            var totals = {};
+            Object.values(allTypeStatsFull).forEach(d => { for(var t in d){ totals[t]=(totals[t]||0)+d[t]; } });
+            return Object.keys(totals).map(k=>totals[k]);
+        }
+
+        function getTimelineLabels(dept){
+            let labels;
+            if(dept && allTimelineDept[dept]) labels = Object.keys(allTimelineDept[dept]);
+            else labels = Object.keys(allTimelineDept).reduce((acc,d)=>{ Object.keys(allTimelineDept[d]).forEach(m=>{ if(!acc.includes(m)) acc.push(m); }); return acc; },[]);
+            return sortMonths(labels);
+        }
+
+        function getTimelineData(dept){
+            let dataMap = {};
+            if(dept && allTimelineDept[dept]) dataMap = allTimelineDept[dept];
+            else Object.values(allTimelineDept).forEach(d=>{ for(let m in d){ dataMap[m]=(dataMap[m]||0)+d[m]; } });
+            let sortedLabels = sortMonths(Object.keys(dataMap));
+            return sortedLabels.map(m=>dataMap[m]);
+        }
+
+        // -------------------- CHART INIT --------------------
+        var deptChart = new Chart(document.getElementById("deptChart"), {
+            type:'bar',
+            data:{ labels:getDeptLabels(), datasets:[{ label:'Assets by Department', data:getDeptData(), backgroundColor:'#4e73df' }] },
+            options:{ responsive:true, animation:{duration:800} }
+        });
+
+        var typeChart = new Chart(document.getElementById("typeChart"), {
+            type:'doughnut',
+            data:{ labels:getTypeLabels(), datasets:[{ data:getTypeData(), backgroundColor:['#36b9cc','#1cc88a','#f6c23e','#e74a3b','#858796'] }] },
+            options:{ responsive:true, animation:{animateScale:true} }
+        });
+
+        var timelineChart = new Chart(document.getElementById("timelineChart"), {
+            type:'line',
+            data:{ labels:getTimelineLabels(), datasets:[{ label:'Warranty Expiry', data:getTimelineData(), borderColor:'#e74a3b', tension:0.4, fill:true, backgroundColor:(ctx)=>{ const g=ctx.chart.ctx.createLinearGradient(0,0,0,300); g.addColorStop(0,'rgba(231,74,59,0.5)'); g.addColorStop(1,'rgba(231,74,59,0)'); return g; }, pointBackgroundColor:(ctx)=>ctx.raw>5?'#ff0000':'#e74a3b' }] },
+            options:{ responsive:true, animation:{duration:1000}, scales:{y:{beginAtZero:true}} }
+        });
+
+        // -------------------- DEPARTMENT FILTER --------------------
+        $('#deptFilter').on('change', function(){
+            var dept = $(this).val();
+            deptChart.data.labels = getDeptLabels(dept); deptChart.data.datasets[0].data = getDeptData(dept); deptChart.update();
+            typeChart.data.labels = getTypeLabels(dept); typeChart.data.datasets[0].data = getTypeData(dept); typeChart.update();
+            timelineChart.data.labels = getTimelineLabels(dept); timelineChart.data.datasets[0].data = getTimelineData(dept); timelineChart.update();
+        });
+
+        // -------------------- EXPORT PDF --------------------
+        function exportPDF(){
+            html2canvas(document.body).then(canvas=>{
+                const img = canvas.toDataURL("image/png");
+                const pdf = new jspdf.jsPDF();
+                pdf.addImage(img,'PNG',0,0,210,297);
+                pdf.save("AssetDashboard.pdf");
+            });
+        }
+    </script>
+}

@@ -1,0 +1,332 @@
+﻿@model SmartAssetMangment.Models.Asset
+
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Asset List";
+}
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+<div class="container-fluid mt-4">
+
+    <div class="card shadow-sm border-0">
+
+        <!-- Header -->
+        <div class="card-header bg-dark text-white">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                <h4 class="mb-0">Asset Management</h4>
+
+                <div class="d-flex gap-2">
+                    <a class="btn btn-success btn-sm" asp-action="AddAsset">➕ Add</a>
+                    <a class="btn btn-primary btn-sm" asp-action="UploadAssets">Upload</a>
+                    <button type="submit" form="bulkForm" class="btn btn-danger btn-sm">Delete Selected</button>
+                    <button type="button" class="btn btn-info btn-sm text-white" id="exportExcelBtn">Export</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+
+            <!-- Alerts -->
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <!-- Filters + Search -->
+            <div class="row mb-3">
+                <div class="col-md-3">
+                    <select id="deptFilter" class="form-select">
+                        <option value="">All Departments</option>
+                        @foreach (var d in Model.AllDepartments)
+                        {
+                            <option value="@d">@d</option>
+                        }
+                    </select>
+                </div>
+                <div class="row mb-3">
+                    <div class="col-md-3">
+                        <select id="netFilter" class="form-select">
+                            <option value="">Networks</option>
+                            <option>LAN</option>
+                            <option>Internet</option>
+                        </select>
+                    </div>
+
+                <div class="col-md-3">
+                    <select id="statusFilter" class="form-select">
+                        <option value="">All Status</option>
+                        <option>Active</option>
+                        <option>Inactive</option>
+                        <option>Repair</option>
+                        <option>Scrap</option>
+                    </select>
+                </div>
+                               
+                    <div class="col-md-3">
+                        <select id="typeFilter" class="form-select">
+                            <option value="">AM Type</option>
+                            @foreach (var a in Model.AMTypes)
+                            {
+                                <option value="@a">@a</option>
+                            }
+                        </select>
+                        
+                    </div>
+
+                <div class="col-md-4 ms-auto">
+                    <input type="text" id="customSearch" class="form-control" placeholder="🔍 Search assets..." />
+                </div>
+            </div>
+
+            <!-- Table + Bulk Delete Form -->
+            <form method="post" asp-action="BulkDelete" asp-controller="Asset" id="bulkForm">
+                @Html.AntiForgeryToken()
+                <div class="table-responsive">
+                    <table id="assetTable" class="table table-bordered table-striped table-hover align-middle nowrap w-100">
+                        <thead class="table-dark text-center">
+                            <tr>
+                                <th><input type="checkbox" id="selectAll" /></th>
+                                <th>#</th>
+                                <th>Asset ID</th>
+                                <th>AM Type</th>
+                                <th>Owner</th>
+                                <th>PR No</th>
+                                <th>Dept</th>
+                                <th>Section</th>
+                                <th>NTE</th>
+                                <th>IP</th>
+                                <th>Model</th>
+                                <th>Processor</th>
+                                <th>Bit</th>
+                                <th>RAM</th>
+                                <th>HDD</th>
+                                <th>OS</th>
+                                <th>Antivirus</th>
+                                <th>DR</th>
+                                <th>Warranty</th>
+                                <th>Warranty Exp</th>
+                                <th>AMC Exp</th>
+                                <th>PO No</th>
+                                <th>Status</th>
+                                <th>Remarks</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @{
+                                int displayCounter = 1;
+                            }
+                            @foreach (var asset in Model.Assets)
+                            {
+                                <tr data-asset='@Html.Raw(System.Text.Json.JsonSerializer.Serialize(asset))'>
+                                    <td><input type="checkbox" name="selectedSLNos" value="@asset.SLNo" /></td>
+                                    <td>@displayCounter</td>
+                                    <td>@asset.AssetID</td>
+                                    <td>@asset.AMType</td>
+                                    <td>@asset.AMOwner</td>
+                                    <td>@asset.OwnerPRNO</td>
+                                    <td>@asset.Dept</td>
+                                    <td>@asset.Section</td>
+                                    <td>@asset.NTE</td>
+                                    <td>@asset.IPADR</td>
+                                    <td>@asset.Model</td>
+                                    <td>@asset.Processor</td>
+                                    <td>@asset.ProcessorBit</td>
+                                    <td>@asset.RAM</td>
+                                    <td>@asset.HardDisk</td>
+                                    <td>@asset.OS</td>
+                                    <td>@asset.AntiVirus</td>
+                                    <td>@asset.ActiveDR</td>
+                                    <td>@asset.WarrantyAMC</td>
+                                    <td>@asset.WarrantyExpDate?.ToString("yyyy-MM-dd")</td>
+                                    <td>@asset.AMCExpDate?.ToString("yyyy-MM-dd")</td>
+                                    <td>@asset.PONo</td>
+                                    <td>
+                                        <span class="badge bg-@(asset.Status == "Active" ? "success" :
+                                                                                                               asset.Status == "Inactive" ? "secondary" :
+                                                                                                               asset.Status == "Repair" ? "warning text-dark" :
+                                                                                                               "danger")">
+                                            @asset.Status
+                                        </span>
+                                    </td>
+                                    <td>@asset.Remarks</td>
+                                    <td>
+                                        <button type="button" class="btn btn-sm btn-primary editBtn">Edit</button>
+                                    </td>
+                                </tr>
+                                displayCounter++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- Single Dynamic Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-action="UpdateAsset" asp-controller="Asset">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel">Edit Asset</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="SLNo" id="modalSLNo" />
+
+                    <div class="mb-2">
+                        <label>Dept</label>
+                        <input type="text" name="Dept" class="form-control" id="modalDept" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Owner</label>
+                        <input type="text" name="AMOwner" class="form-control" id="modalAMOwner" />
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Status</label>
+                        <select name="Status" class="form-select" id="modalStatus">
+                            <option value="Active">Active</option>
+                            <option value="Inactive">Inactive</option>
+                            <option value="Repair">Repair</option>
+                            <option value="Scrap">Scrap</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-2">
+                        <label>Remarks</label>
+                        <textarea name="Remarks" class="form-control" id="modalRemarks"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+    <script>
+               $(document).ready(function () {
+            // Initialize DataTable
+            var table = $('#assetTable').DataTable({
+                paging: true,
+                pageLength: 10,
+                scrollX: true,
+                dom: 'lrtip', // hides default search box
+            });
+
+            // Custom search + filter
+            $.fn.dataTable.ext.search.push(function(settings, data, dataIndex) {
+                var searchValue = $('#customSearch').val().toLowerCase().trim();
+                var statusFilter = $('#statusFilter').val();
+                var deptFilter = $('#deptFilter').val();
+                var netFilter = $('#netFilter').val();
+                var typeFilter = $('#typeFilter').val();
+          
+
+                // Extract text from Status HTML column
+                var tempDiv = document.createElement('div');
+                tempDiv.innerHTML = data[22];
+                var statusText = (tempDiv.textContent || tempDiv.innerText || '').trim();
+                var netText = data[8];
+                var deptText = data[6];
+                var typeText = data[3];
+           
+
+                // Status & Dept match
+                var statusMatch = !statusFilter || statusText === statusFilter;
+                var deptMatch = !deptFilter || deptText === deptFilter;
+                var netMatch =!netFilter || netText === netFilter;
+                var typeMatch =!typeFilter || typeText == typeFilter;
+   
+
+                // Search match across all columns
+                var searchMatch = !searchValue || data.some(function(col) {
+                    var temp = document.createElement('div');
+                    temp.innerHTML = col;
+                    var text = (temp.textContent || temp.innerText || '').toLowerCase();
+                    return text.includes(searchValue);
+                });
+
+                return statusMatch && deptMatch && searchMatch && netMatch && typeMatch;
+            });
+
+            // Update counts (Active/Inactive)
+            function updateStatusCounts() {
+                var activeCount = 0, inactiveCount = 0;
+                table.rows({ filter: 'applied' }).every(function() {
+                    var tempDiv = document.createElement('div');
+                    tempDiv.innerHTML = this.data()[22];
+                    var statusText = (tempDiv.textContent || tempDiv.innerText || '').trim();
+                    if (statusText === 'Active') activeCount++;
+                    else if (statusText === 'Inactive') inactiveCount++;
+                });
+                $('.bg-success h3').text(activeCount);
+                $('.bg-secondary h3').text(inactiveCount);
+            }
+
+            // Event listeners for filters & search
+            $('#statusFilter, #deptFilter, #netFilter, #typeFilter').on('change', function() {
+                table.draw();
+                updateStatusCounts();
+            });
+
+            $('#customSearch').on('keyup', function () {
+                table.draw();
+                updateStatusCounts();
+            });
+
+            // Select all checkboxes
+            $('#selectAll').on('change', function() {
+                $('input[name="selectedSLNos"]').prop('checked', this.checked);
+            });
+
+            // Export to Excel
+            $('#exportExcelBtn').on('click', function () {
+                var wb = XLSX.utils.table_to_book(document.getElementById('assetTable'), { sheet: "Assets" });
+                XLSX.writeFile(wb, "AssetList.xlsx");
+            });
+
+            // Edit modal
+            $('#assetTable').on('click', '.editBtn', function() {
+                var asset = $(this).closest('tr').data('asset');
+                $('#modalSLNo').val(asset.SLNo);
+                $('#modalDept').val(asset.Dept);
+                $('#modalAMOwner').val(asset.AMOwner);
+                $('#modalStatus').val(asset.Status);
+                $('#modalRemarks').val(asset.Remarks);
+                $('#modalNTE').val(asset.NTE);
+                $('#editModal').modal('show');
+            });
+
+            // Initial count update
+            updateStatusCounts();
+        });
+    </script>
+}
+}

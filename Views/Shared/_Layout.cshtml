@@ -1,0 +1,89 @@
+﻿@using Microsoft.AspNetCore.Mvc.Controllers
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Asset Management</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light shadow-sm sticky-top py-3"> 
+        <div class="container">
+            <a class="navbar-brand fs-4 fw-bold" >Asset Management</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Left menu -->
+                <ul class="navbar-nav me-auto">
+                    @if (Context?.Session?.GetString("Username") != null)
+                    {
+                        var currentAction = (ViewContext.ActionDescriptor as ControllerActionDescriptor)?.ActionName;
+                        var navItems = new[]
+                        {
+                                        new { Name="Dashboard", Action="Dashboard" },
+                                        new { Name="Add Asset", Action="AddAsset" },
+                                        new { Name="Asset List", Action="AssetList" },
+                                        new { Name="Upload Assets", Action="UploadAssets" }
+                                        };
+                        foreach (var item in navItems)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(string.Equals(currentAction, item.Action, StringComparison.OrdinalIgnoreCase) ? "active" : "")"
+                                   asp-controller="Asset" asp-action="@item.Action" aria-current="@(string.Equals(currentAction, item.Action, StringComparison.OrdinalIgnoreCase) ? "page" : null)">
+                                    @item.Name
+                                </a>
+                            </li>
+                        }
+                    }
+                </ul>
+
+                <!-- Right menu -->
+                <ul class="navbar-nav ms-auto">
+                    @if (Context?.Session?.GetString("Username") != null)
+                    {
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                Hello, @Context.Session.GetString("Username")
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" asp-controller="Account" asp-action="Logout">Sign Out</a></li>
+                                
+                            </ul>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" asp-controller="Account" asp-action="Login">Sign In</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main content -->
+    <div class="container mt-4">
+        @if (ViewData["BackUrl"] != null)
+        {
+            <a href="@ViewData["BackUrl"]" class="btn btn-outline-secondary mb-3">&larr; Back</a>
+        }
+        @RenderBody()
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-light mt-4 p-3 text-center">
+        &copy; @DateTime.Now.Year Asset Management
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>
