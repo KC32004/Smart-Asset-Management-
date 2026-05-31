@@ -57,7 +57,7 @@ git clone https://github.com/KC32004/Smart-Asset-Management-.git
 
 ## Background
 
-Built during a 6-week internship at HAL Foundry & Forge Division, Bengaluru. The division previously tracked assets across departments using separate Excel files maintained manually. This system consolidates that into a single web platform with live reporting and bulk data entry.
+Built during an  internship at HAL Foundry & Forge Division, Bengaluru. The division previously tracked assets across departments using separate, manually maintained Excel files. This system consolidates that into a single web platform with live reporting and bulk data entry.
 
 ---
 
