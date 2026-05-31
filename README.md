@@ -1,7 +1,7 @@
 # Smart Asset Management System
 
 > Internship project · HAL Foundry & Forge Division, Bengaluru  
-> Hindustan Aeronautics Limited — India's largest aerospace & defence organisation
+> Hindustan Aeronautics Limited - India's largest aerospace & defence organisation
 
 A full-stack web application that digitises and centralises physical asset tracking across departments, replacing manual Excel-based records with a live, searchable platform.
 
@@ -16,11 +16,11 @@ A full-stack web application that digitises and centralises physical asset track
 
 ## Features
 
-- **Asset CRUD** — register, edit, view, and delete asset records with full department and status tracking
-- **Excel bulk upload** — import hundreds of records via `.xlsx` with row-level validation and error feedback
-- **Analytics dashboard** — real-time charts for asset distribution, status breakdown, and department summaries
-- **PDF & Excel export** — download filtered asset reports in one click
-- **User authentication** — login system with session-based access control and protected routes
+- **Asset CRUD** - register, edit, view, and delete asset records with full department and status tracking
+- **Excel bulk upload** - import hundreds of records via `.xlsx` with row-level validation and error feedback
+- **Analytics dashboard** - real-time charts for asset distribution, status breakdown, and department summaries
+- **PDF & Excel export** - download filtered asset reports in one click
+- **User authentication** - login system with session-based access control and protected routes
 
 ---
 
