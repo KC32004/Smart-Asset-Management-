@@ -40,3 +40,29 @@ A full-stack web application that digitises and centralises physical asset track
 ## Getting Started
 
 ```bash
+# 1. Clone the repository
+git clone https://github.com/KC32004/Smart-Asset-Management-.git
+
+# 2. Open Smart-Asset-Management.sln in Visual Studio 2022
+
+# 3. Update the connection string in appsettings.json
+#    "DefaultConnection": "Server=YOUR_SERVER;Database=AssetDB;Trusted_Connection=True;"
+
+# 4. Apply migrations or run the SQL setup script
+
+# 5. Run with IIS Express or Kestrel (F5)
+```
+
+---
+
+## Background
+
+Built during a 6-week internship at HAL Foundry & Forge Division, Bengaluru. The division previously tracked assets across departments using separate Excel files maintained manually. This system consolidates that into a single web platform with live reporting and bulk data entry.
+
+---
+
+## Author
+
+**K Chandana** - B.E. AI & Data Science, SDMIT (VTU, 2025)
+
+[Portfolio](https://k-chandana.vercel.app) · [LinkedIn](https://linkedin.com/in/k-chandana-ai) · [GitHub](https://github.com/KC32004)
