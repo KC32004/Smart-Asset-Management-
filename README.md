@@ -1,47 +1,42 @@
 # Smart Asset Management System
 
-## Overview
+> Internship project · HAL Foundry & Forge Division, Bengaluru  
+> Hindustan Aeronautics Limited — India's largest aerospace & defence organisation
 
-Smart Asset Management System is a web-based application developed using ASP.NET Core MVC and C#. The system helps organizations manage, track, and monitor assets efficiently through a centralized platform.
+A full-stack web application that digitises and centralises physical asset tracking across departments, replacing manual Excel-based records with a live, searchable platform.
+
+---
+
+## Screenshots
+
+<!-- Drag and drop your screenshots here when editing this file on GitHub -->
+<!-- Recommended: Dashboard · Asset list · Excel upload screen -->
+
+---
 
 ## Features
 
-* User Authentication and Login
-* Asset Registration and Management
-* Asset Dashboard
-* Upload and Preview Assets
-* Asset Listing and Tracking
-* Responsive User Interface
+- **Asset CRUD** — register, edit, view, and delete asset records with full department and status tracking
+- **Excel bulk upload** — import hundreds of records via `.xlsx` with row-level validation and error feedback
+- **Analytics dashboard** — real-time charts for asset distribution, status breakdown, and department summaries
+- **PDF & Excel export** — download filtered asset reports in one click
+- **User authentication** — login system with session-based access control and protected routes
 
-## Technologies Used
+---
 
-* ASP.NET Core MVC
-* C#
-* SQL Server
-* Entity Framework Core
-* Bootstrap
-* HTML, CSS, JavaScript
+## Tech Stack
 
-## Project Structure
+| Layer | Technology |
+|---|---|
+| Backend | ASP.NET Core MVC · C# |
+| Database | SQL Server |
+| Excel processing | ClosedXML |
+| Charts | Chart.js |
+| Frontend | Bootstrap 5 · HTML · CSS · JavaScript |
+| IDE | Visual Studio 2022 |
 
-* Controllers – Application logic
-* Models – Data models
-* Views – User interface pages
-* wwwroot – Static files (CSS, JS, Images)
-* Properties – Project configuration
+---
 
-## How to Run
+## Getting Started
 
-1. Clone the repository.
-2. Open the solution in Visual Studio.
-3. Restore NuGet packages.
-4. Configure the database connection string in `appsettings.json`.
-5. Run the project using IIS Express or Kestrel.
-
-## Repository
-
-https://github.com/KC32004/Smart-Asset-Management-
-
-## Author
-
-K Chandana
+```bash
